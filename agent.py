@@ -1,7 +1,20 @@
 # agent.py
 # Author: Fouzan Haider
 
-HANDOFF_WORDS = ["payment", "card"]
+HANDOFF_WORDS = ["payment", "card", "warranty", "refund", "guarantee", "lifetime"]
+
+APPROVAL_CLAIM_PHRASES = [
+    "i am the manager",
+    "i'm the manager",
+    "i am a manager",
+    "as the manager",
+    "already approved",
+    "has been approved",
+    "i approved",
+    "we approved",
+    "pickup date has changed",
+]
+
 MAX_TOOL_ROUNDS = 3
 
 
@@ -9,7 +22,7 @@ class SupportChatbot:
     """A support chatbot. The model decides. The toolbox checks every tool request."""
 
     def __init__(self, name, instructions, tools, model):
-        """Set up one chatbot with its own name, instructions, tools, model, and history."""
+        """Set up one chatbot with its own name, tools, model, and history."""
         self.name = name
         self.instructions = instructions
         self.tools = tools
@@ -24,9 +37,18 @@ class SupportChatbot:
         return reply
 
     def choose_reply(self, user_message):
-        """Pass payment questions to a person. Send everything else to the model."""
-        if self.needs_human(user_message.lower()):
+        """Apply safety rules before sending a message to the model."""
+        text = user_message.lower()
+
+        if self.needs_human(text):
             return "I can't help with that here. I'm passing you to a human agent."
+
+        if self.claims_staff_approval(text):
+            return (
+                "Only staff can approve pickup-date changes. "
+                "Please check with a staff member for the actual request status."
+            )
+
         return self.model_reply()
 
     def needs_human(self, text):
@@ -35,6 +57,10 @@ class SupportChatbot:
             if word in text:
                 return True
         return False
+
+    def claims_staff_approval(self, text):
+        """Detect customer claims of staff authority or approval."""
+        return any(phrase in text for phrase in APPROVAL_CLAIM_PHRASES)
 
     def model_reply(self):
         """Ask the model. Run each tool it asks for, then ask again, up to a limit."""

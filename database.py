@@ -155,3 +155,18 @@ def set_part_stock(db_file, name, stock):
     """Update the stock quantity for a named part."""
     sql = "UPDATE parts SET stock = ? WHERE name = ?"
     change(db_file, sql, (stock, name))
+
+
+def reset_database(db_file):
+    """Drop the project tables and recreate the sample database."""
+    connection = sqlite3.connect(db_file)
+    cursor = connection.cursor()
+
+    cursor.execute("DROP TABLE IF EXISTS change_requests")
+    cursor.execute("DROP TABLE IF EXISTS repairs")
+    cursor.execute("DROP TABLE IF EXISTS parts")
+
+    connection.commit()
+    connection.close()
+
+    create_tables(db_file)
