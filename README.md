@@ -1,5 +1,6 @@
 # Spokewell Bike Repair Support Chatbot
 
+[![Demo video](https://img.youtube.com/vi/w9X7GbaSgj8/0.jpg)](https://www.youtube.com/watch?v=w9X7GbaSgj8)
 ## What it does
 
 Sunny is an AI-powered customer support chatbot for Spokewell Bike Repair. It helps customers check repair statuses, check parts inventory, and request pickup-date changes.
