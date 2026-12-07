@@ -138,3 +138,20 @@ def reject_request(db_file, number):
 def all_repairs(db_file):
     """Return every repair ticket, ordered by ticket ID."""
     return query_all(db_file, "SELECT * FROM repairs ORDER BY ticket_id")
+
+
+def repairs_by_status(db_file):
+    """Return repair counts grouped by status."""
+    sql = """
+        SELECT status, COUNT(*) AS total
+        FROM repairs
+        GROUP BY status
+        ORDER BY status
+    """
+    return query_all(db_file, sql)
+
+
+def set_part_stock(db_file, name, stock):
+    """Update the stock quantity for a named part."""
+    sql = "UPDATE parts SET stock = ? WHERE name = ?"
+    change(db_file, sql, (stock, name))
